@@ -1,0 +1,11 @@
+[render]
+style = "realistic"
+fps = 24
+
+[simulation]
+updates_per_second = 60
+speed = 1.0
+sparks = true
+
+[display]
+fullscreen = false
