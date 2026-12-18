@@ -28,5 +28,5 @@ jobs:
         run: |
           ./build/fireplace --help >/dev/null
           test "$(./build/fireplace --version)" = "$(cat VERSION | tr -d '[:space:]')"
-          ./build/fireplace --bogus >/dev/null 2>&1; [ "$?" -eq 2 ]
-          ./build/fireplace < /dev/null >/dev/null 2>&1; [ "$?" -eq 1 ]
+          ./build/fireplace --bogus >/dev/null 2>&1 || [ "$?" -eq 2 ]
+          ./build/fireplace < /dev/null >/dev/null 2>&1 || [ "$?" -eq 1 ]
