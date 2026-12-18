@@ -10,6 +10,12 @@ gets a dated section below, matching that version exactly.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-18
+
+### Fixed
+
+- Restore the original terminal mode reliably and report terminal or signal-handler cleanup failures.
+
 ## [0.1.0] - 2026-12-18
 
 ### Added
