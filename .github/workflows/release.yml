@@ -1,0 +1,87 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+jobs:
+  create-release:
+    runs-on: ubuntu-latest
+    outputs:
+      release-url: ${{ steps.create.outputs.release-url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract release notes from CHANGELOG
+        id: notes
+        run: |
+          TAG="${{ github.ref_name }}"
+          VERSION="${TAG#v}"
+          awk -v v="## [${VERSION}]" '
+            index($0, v) == 1 { found = 1 }
+            found && index($0, "## [") == 1 && index($0, v) != 1 { exit }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+          if [ ! -s release-notes.md ]; then
+            echo "Release ${TAG}" > release-notes.md
+          fi
+
+      - name: Create or update release
+        id: create
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ github.ref_name }}"
+          if gh release view "${TAG}" --json id >/dev/null 2>&1; then
+            echo "release already exists"
+          else
+            gh release create "${TAG}" --notes-file release-notes.md --repo "$GITHUB_REPOSITORY"
+          fi
+          echo "release-url=$(gh release view "${TAG}" --json url -q .url)" >> $GITHUB_OUTPUT
+
+  build-and-upload:
+    needs: create-release
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure CMake
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: CLI smoke tests
+        run: |
+          ./build/fireplace --help >/dev/null
+          test "$(./build/fireplace --version)" = "$(cat VERSION | tr -d '[:space:]')"
+          ./build/fireplace --bogus >/dev/null 2>&1 || [ "$?" -eq 2 ]
+          ./build/fireplace < /dev/null >/dev/null 2>&1 || [ "$?" -eq 1 ]
+
+      - name: Generate checksum
+        run: |
+          if command -v sha256sum >/dev/null 2>&1; then
+            sha256sum build/fireplace > build/fireplace.sha256
+          else
+            shasum -a 256 build/fireplace > build/fireplace.sha256
+          fi
+
+      - name: Upload release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ github.ref_name }}"
+          case "${{ matrix.os }}" in
+            ubuntu-latest) PLATFORM=linux-x86_64 ;;
+            macos-latest)  PLATFORM=macos-x86_64 ;;
+          esac
+          cp build/fireplace "fireplace-${TAG}-${PLATFORM}"
+          cp build/fireplace.sha256 "fireplace-${TAG}-${PLATFORM}.sha256"
+          gh release upload "${TAG}" \
+            "fireplace-${TAG}-${PLATFORM}" \
+            "fireplace-${TAG}-${PLATFORM}.sha256" \
+            --repo "$GITHUB_REPOSITORY" --clobber
