@@ -42,6 +42,13 @@ jobs:
           fi
           echo "release-url=$(gh release view "${TAG}" --json url -q .url)" >> $GITHUB_OUTPUT
 
+      - name: Upload LICENSE and README
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "${TAG}" LICENSE README.md \
+            --repo "$GITHUB_REPOSITORY" --clobber
+
   build-and-upload:
     needs: create-release
     runs-on: ${{ matrix.os }}
