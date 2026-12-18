@@ -29,10 +29,10 @@ The executable is created at `build/fireplace`.
 
 ## Current status
 
-This is the initial project foundation. The first implementation milestone establishes
-the application structure, terminal lifecycle, basic procedural fire simulation,
-and ASCII rendering. Additional renderers, TOML configuration, scene composition,
-and the interactive settings menu will be added in subsequent milestones.
+The project includes a POSIX terminal backend, a procedural heat and flame simulation,
+independent ember and spark systems, and a colorized ASCII renderer. The current renderer
+shows the heat field; displaying embers and sparks, adding Pixel Art and Unicode renderers,
+scene composition, TOML configuration, and the interactive settings menu remain planned work.
 
 ## License
 

@@ -1,7 +1,6 @@
 #pragma once
 
 #include <string>
-#include <vector>
 
 namespace fireplace {
 
@@ -17,6 +16,7 @@ private:
     int fps_ = 24;
     double speed_ = 1.0;
     bool sparksEnabled_ = true;
+    bool helpRequested_ = false;
 };
 
 } // namespace fireplace
