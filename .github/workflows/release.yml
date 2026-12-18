@@ -46,8 +46,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release upload "${TAG}" LICENSE README.md \
-            --repo "$GITHUB_REPOSITORY" --clobber
+          TAG="${{ github.ref_name }}"
+          for i in $(seq 1 10); do
+            if gh release upload "${TAG}" LICENSE README.md \
+              --repo "$GITHUB_REPOSITORY" --clobber; then
+              break
+            fi
+            echo "Release not ready yet, retrying in 5s (attempt $i/10)"
+            sleep 5
+          done
 
   build-and-upload:
     needs: create-release
