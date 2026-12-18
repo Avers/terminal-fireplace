@@ -2,6 +2,12 @@
 
 A procedural terminal fireplace for Linux and macOS.
 
+## Demo
+
+![Animated preview of Terminal Fireplace in Realistic ASCII, Pixel Art, and Unicode Fire](assets/terminal-fireplace-demo.gif)
+
+Press **S** to cycle styles and **Q** to quit.
+
 ## Requirements
 
 - CMake 3.20+
