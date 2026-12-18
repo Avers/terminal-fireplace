@@ -1,14 +1,12 @@
 #pragma once
 
-#include "fireplace/fire/FireEngine.hpp"
-
-#include <string>
+#include "fireplace/render/IRenderer.hpp"
 
 namespace fireplace {
 
-class AsciiRenderer {
+class AsciiRenderer final : public IRenderer {
 public:
-    std::string render(const FireEngine& fire) const;
+    void render(const FireEngine& fire, FrameBuffer& buffer) const override;
 };
 
 } // namespace fireplace

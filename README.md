@@ -24,15 +24,28 @@ The executable is created at `build/fireplace`.
 ```sh
 ./build/fireplace
 ./build/fireplace --help
+./build/fireplace --version
 ./build/fireplace --style realistic
 ```
+
+## Contributing and versions
+
+Contributions and agent changes follow [`CONTRIBUTING.md`](CONTRIBUTING.md) and
+[`AGENTS.md`](AGENTS.md): all changes require developer approval, work happens
+on feature branches, and the build plus CLI checks must pass before a change is
+considered done.
+
+[`VERSION`](VERSION) is the single source of truth. CMake compiles it into the
+binary, so `fireplace --version` always reports the same value as the file and
+the matching section in [`CHANGELOG.md`](CHANGELOG.md). Releases use semantic
+versioning (`X.Y.Z`) with annotated `vX.Y.Z` tags.
 
 ## Current status
 
 The project includes a POSIX terminal backend, a procedural heat and flame simulation,
-independent ember and spark systems, and a colorized ASCII renderer. The current renderer
-shows the heat field; displaying embers and sparks, adding Pixel Art and Unicode renderers,
-scene composition, TOML configuration, and the interactive settings menu remain planned work.
+independent ember and spark systems, a diffing frame buffer, and three renderers: colorized
+ASCII, Pixel Art, and Unicode Fire. Scene composition, TOML configuration, and the interactive
+settings menu remain planned work.
 
 ## License
 

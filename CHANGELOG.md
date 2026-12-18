@@ -1,0 +1,22 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+The version in [`VERSION`](VERSION) is the single source of truth. Every release
+gets a dated section below, matching that version exactly.
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-18
+
+### Added
+
+- Initial CMake 3.20 / C++20 project scaffold for Linux and macOS.
+- POSIX terminal backend with saved and restored terminal state.
+- Procedural heat field and fire engine (flame, embers, sparks).
+- Colorized ASCII renderer and basic command-line options (`--style`, `--fps`,
+  `--speed`, `--no-sparks`, `--help`).
+- `VERSION` file, this changelog, and the contribution / agent rules.
