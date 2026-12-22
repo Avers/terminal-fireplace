@@ -33,7 +33,7 @@ endif()
 if(MSVC)
     target_compile_options(fireplace PRIVATE /W4 /permissive-)
 else()
-    target_compile_options(fireplace PRIVATE -Wall -Wextra -Wpedantic)
+    target_compile_options(fireplace PRIVATE -Wall -Wextra -Wpedantic -march=x86-64-v2)
 endif()
 
 install(TARGETS fireplace RUNTIME DESTINATION bin)
