@@ -21,6 +21,17 @@ void handleTerminalSignal(int signalNumber) {
 std::string systemError(const char* operation) {
     return std::string(operation) + ": " + std::strerror(errno);
 }
+
+void recordSystemError(std::string& destination, const char* operation) noexcept {
+    if (!destination.empty()) {
+        return;
+    }
+    try {
+        destination = systemError(operation);
+    } catch (...) {
+        // Error reporting must not prevent terminal cleanup.
+    }
+}
 } // namespace
 
 namespace fireplace {
@@ -87,8 +98,11 @@ void PosixTerminalBackend::shutdown() noexcept {
     }
 
     if (termiosSaved_) {
-        tcsetattr(STDIN_FILENO, TCSANOW, &originalTermios_);
-        termiosSaved_ = false;
+        if (tcsetattr(STDIN_FILENO, TCSAFLUSH, &originalTermios_) == 0) {
+            termiosSaved_ = false;
+        } else {
+            recordSystemError(error_, "Unable to restore terminal settings");
+        }
     }
 
     restoreSignalHandlers();
@@ -222,16 +236,25 @@ bool PosixTerminalBackend::installSignalHandlers() {
 
 void PosixTerminalBackend::restoreSignalHandlers() noexcept {
     if (sigwinchInstalled_) {
-        sigaction(SIGWINCH, &oldSigwinchAction_, nullptr);
-        sigwinchInstalled_ = false;
+        if (sigaction(SIGWINCH, &oldSigwinchAction_, nullptr) == 0) {
+            sigwinchInstalled_ = false;
+        } else {
+            recordSystemError(error_, "Unable to restore SIGWINCH handler");
+        }
     }
     if (sigtermInstalled_) {
-        sigaction(SIGTERM, &oldSigtermAction_, nullptr);
-        sigtermInstalled_ = false;
+        if (sigaction(SIGTERM, &oldSigtermAction_, nullptr) == 0) {
+            sigtermInstalled_ = false;
+        } else {
+            recordSystemError(error_, "Unable to restore SIGTERM handler");
+        }
     }
     if (sigintInstalled_) {
-        sigaction(SIGINT, &oldSigintAction_, nullptr);
-        sigintInstalled_ = false;
+        if (sigaction(SIGINT, &oldSigintAction_, nullptr) == 0) {
+            sigintInstalled_ = false;
+        } else {
+            recordSystemError(error_, "Unable to restore SIGINT handler");
+        }
     }
 }
 

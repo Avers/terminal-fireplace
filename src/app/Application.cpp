@@ -181,8 +181,8 @@ int Application::run(int argc, char** argv) {
         }
     }
 
-    const std::string terminalError = terminal.errorMessage();
     terminal.shutdown();
+    const std::string terminalError = terminal.errorMessage();
     if (!terminalError.empty()) {
         std::cerr << terminalError << '\n';
         return 1;
