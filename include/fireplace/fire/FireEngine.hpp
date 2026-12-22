@@ -21,7 +21,11 @@ private:
 };
 class FireSimulation {
 public:
-    void update(HeatField& field, double deltaTime, std::uint32_t& randomState) const;
+    // intensity in [0, 1] scales flame height as a fraction of the field height;
+    // 1.0 fills the available height.
+    void update(
+        HeatField& field, double deltaTime, std::uint32_t& randomState,
+        float intensity = 1.0f) const;
 };
 class EmberSystem {
 public:
@@ -64,6 +68,8 @@ public:
     void update(double deltaTime);
     void reset();
     void setSparksEnabled(bool enabled) noexcept;
+    void setFlameIntensity(float intensity) noexcept;
+    float flameIntensity() const noexcept { return flameIntensity_; }
     int width() const noexcept { return heatField_.width(); }
     int height() const noexcept { return heatField_.height(); }
     const std::vector<float>& field() const noexcept { return heatField_.values(); }
@@ -77,5 +83,6 @@ private:
     SparkSystem sparkSystem_;
     std::uint32_t seed_ = 0x9E3779B9u;
     std::uint32_t randomState_ = 0x9E3779B9u;
+    float flameIntensity_ = 1.0f;
 };
 } // namespace fireplace

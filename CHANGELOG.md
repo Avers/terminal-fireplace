@@ -10,6 +10,13 @@ gets a dated section below, matching that version exactly.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-22
+
+### Added
+
+- Toggle CPU-driven flame height with `H` (samples system CPU load and scales flame height to the window).
+- Cycle manual flame intensity in standard mode with `V` (20/40/60/80/100%).
+
 ## [0.1.0] - 2026-12-18
 
 ### Added

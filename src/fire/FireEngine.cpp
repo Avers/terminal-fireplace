@@ -75,7 +75,8 @@ float HeatField::at(int x, int y) const noexcept {
 }
 
 void FireSimulation::update(
-    HeatField& field, double deltaTime, std::uint32_t& randomState) const {
+    HeatField& field, double deltaTime, std::uint32_t& randomState,
+    float intensity) const {
     const float dt = boundedDelta(deltaTime);
     if (dt <= 0.0f || field.current_.empty()) {
         return;
@@ -84,6 +85,13 @@ void FireSimulation::update(
     const int width = field.width_;
     const int height = field.height_;
     const int bottom = height - 1;
+    const float clampedIntensity = std::clamp(intensity, 0.0f, 1.0f);
+    // Scale cooling with the field height so the flame reaches roughly
+    // clampedIntensity * height rows. 28 is calibrated for the 1/60 s step,
+    // including turbulence and bursts.
+    constexpr float kReferenceRows = 28.0f;
+    const float targetRows = std::max(1.0f, clampedIntensity * static_cast<float>(height));
+    const float coolingScale = kReferenceRows / targetRows;
     const auto rowOffset = [width](int y) {
         return static_cast<std::size_t>(y) * static_cast<std::size_t>(width);
     };
@@ -105,7 +113,8 @@ void FireSimulation::update(
             const float driftingHeat =
                 field.current_[below + static_cast<std::size_t>(sourceX)];
             const float turbulence = (randomUnit(randomState) - 0.5f) * 0.12f;
-            const float cooling = dt * (1.2f + randomUnit(randomState) * 1.8f);
+            const float cooling =
+                dt * (1.2f + randomUnit(randomState) * 1.8f) * coolingScale;
             field.next_[target + static_cast<std::size_t>(x)] = std::clamp(
                 centerHeat * 0.68f + driftingHeat * 0.32f + turbulence - cooling,
                 0.0f, 1.0f);
@@ -244,7 +253,7 @@ void FireEngine::resize(int width, int height) {
 }
 
 void FireEngine::update(double deltaTime) {
-    fireSimulation_.update(heatField_, deltaTime, randomState_);
+    fireSimulation_.update(heatField_, deltaTime, randomState_, flameIntensity_);
     emberSystem_.update(heatField_, deltaTime, randomState_);
     sparkSystem_.update(heatField_, deltaTime, randomState_);
 }
@@ -258,6 +267,10 @@ void FireEngine::reset() {
 
 void FireEngine::setSparksEnabled(bool enabled) noexcept {
     sparkSystem_.setEnabled(enabled);
+}
+
+void FireEngine::setFlameIntensity(float intensity) noexcept {
+    flameIntensity_ = std::clamp(intensity, 0.0f, 1.0f);
 }
 
 } // namespace fireplace
