@@ -8,7 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 The version in [`VERSION`](VERSION) is the single source of truth. Every release
 gets a dated section below, matching that version exactly.
 
-## [Unreleased]
+## [0.2.1] - 2026-12-22
+
+### Fixed
+
+- Build with `-march=x86-64-v2` so the binary runs on older CPUs (Intel Sandy Bridge / x86-64-v2 and later) instead of requiring `x86-64-v3` (AVX2/FMA). Fixes "CPU ISA level is lower than required" on prebuilt release binaries.
 
 
 ## [0.2.0] - 2026-12-22
