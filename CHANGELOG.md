@@ -10,6 +10,14 @@ gets a dated section below, matching that version exactly.
 
 ## [Unreleased]
 
+
+## [0.2.0] - 2026-12-22
+
+### Added
+
+- Toggle CPU-driven flame height with `H` (samples system CPU load and scales flame height to the window).
+- Cycle manual flame intensity in standard mode with `V` (20/40/60/80/100%).
+
 ## [0.1.1] - 2026-12-18
 
 ### Fixed
@@ -22,6 +30,7 @@ gets a dated section below, matching that version exactly.
 - Tag-triggered release workflow: builds Release binaries for Linux and
   macOS, attaches `.sha256` checksum sidecars, `LICENSE`, and `README.md`.
 - Release assets: platform-specific binaries with checksum files.
+
 
 ## [0.1.0] - 2026-12-18
 

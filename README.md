@@ -6,7 +6,7 @@ A procedural terminal fireplace for Linux and macOS.
 
 ![Animated preview of Terminal Fireplace in Realistic ASCII, Pixel Art, and Unicode Fire](assets/terminal-fireplace-demo.gif)
 
-Press **S** to cycle styles and **Q** to quit.
+Press **S** to cycle styles, **H** to toggle CPU-driven flame height, **V** to cycle flame intensity in standard mode, and **Q** to quit.
 
 ## Requirements
 

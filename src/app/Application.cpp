@@ -1,4 +1,5 @@
 #include "fireplace/app/Application.hpp"
+#include "fireplace/core/CpuLoadSampler.hpp"
 #include "fireplace/fire/FireEngine.hpp"
 #include "fireplace/render/AsciiRenderer.hpp"
 #include "fireplace/render/FrameBuffer.hpp"
@@ -71,6 +72,8 @@ int Application::run(int argc, char** argv) {
     FireEngine fire;
     setFireSize(fire, terminal.getSize());
     fire.setSparksEnabled(sparksEnabled_);
+    // Establish the CPU load baseline before the interactive loop starts.
+    cpuLoadSampler_.sample();
 
     FrameBuffer frameBuffer;
     frameBuffer.resize(fire.width(), fire.height());
@@ -80,14 +83,27 @@ int Application::run(int argc, char** argv) {
         std::chrono::duration<double>(1.0 / static_cast<double>(fps_)));
     constexpr double simulationStep = 1.0 / 60.0;
     constexpr double maxFrameDelta = 0.25;
+    constexpr auto cpuSampleInterval = std::chrono::milliseconds(500);
     double simulationAccumulator = 0.0;
+    double cpuLoad = 0.0;
+    const auto intensityFromLoad = [](double load) {
+        return static_cast<float>(0.20 + 0.80 * std::clamp(load, 0.0, 1.0));
+    };
 
     auto previous = Clock::now();
     auto nextFrame = previous;
+    auto nextCpuSample = previous + cpuSampleInterval;
     bool running = true;
 
     while (running && !terminal.stopRequested()) {
         const auto now = Clock::now();
+        if (cpuFlameHeightEnabled_ && now >= nextCpuSample) {
+            if (const auto load = cpuLoadSampler_.sample()) {
+                cpuLoad = *load;
+                fire.setFlameIntensity(intensityFromLoad(cpuLoad));
+            }
+            nextCpuSample = now + cpuSampleInterval;
+        }
         const double elapsed = std::chrono::duration<double>(now - previous).count();
         previous = now;
         simulationAccumulator += std::clamp(elapsed, 0.0, maxFrameDelta) * speed_;
@@ -109,6 +125,29 @@ int Application::run(int argc, char** argv) {
                 renderer = makeRenderer(style_);
                 frameBuffer.invalidate();
                 nextFrame = Clock::now();
+            } else if (event.type == TerminalEventType::Key &&
+                (event.key == 'h' || event.key == 'H')) {
+                cpuFlameHeightEnabled_ = !cpuFlameHeightEnabled_;
+                if (cpuFlameHeightEnabled_) {
+                    fire.setFlameIntensity(intensityFromLoad(cpuLoad));
+                    nextCpuSample = Clock::now();
+                } else {
+                    fire.setFlameIntensity(manualFlameIntensity_);
+                }
+            } else if (event.type == TerminalEventType::Key &&
+                (event.key == 'v' || event.key == 'V')) {
+                static constexpr float kLevels[] = {0.20f, 0.40f, 0.60f, 0.80f, 1.0f};
+                constexpr int levelCount = static_cast<int>(sizeof(kLevels) / sizeof(kLevels[0]));
+                int current = levelCount - 1;
+                for (int i = 0; i < levelCount; ++i) {
+                    if (manualFlameIntensity_ <= kLevels[i] + 0.01f) {
+                        current = i;
+                        break;
+                    }
+                }
+                manualFlameIntensity_ = kLevels[(current + 1) % levelCount];
+                cpuFlameHeightEnabled_ = false;
+                fire.setFlameIntensity(manualFlameIntensity_);
             } else if (event.type == TerminalEventType::Resize) {
                 setFireSize(fire, event.size);
                 frameBuffer.resize(fire.width(), fire.height());
@@ -230,7 +269,9 @@ void Application::printHelp() const {
         << "  --help, -h          Show this help\n"
         << "\nControls:\n"
         << "  Q, Esc              Quit\n"
-        << "  S                   Cycle render styles\n";
+        << "  S                   Cycle render styles\n"
+        << "  H                   Toggle CPU-driven flame height\n"
+        << "  V                   Cycle flame intensity (standard mode)\n";
 }
 
 void Application::printVersion() const {
